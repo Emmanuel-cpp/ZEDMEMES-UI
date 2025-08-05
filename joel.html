@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZedMemes - Enhanced Meme Sharing</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --dark: #1d3557;
+            --light: #f1faee;
+            --background: #f8f9fa;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --info: #2196f3;
+        }
+        
+        body {
+            background-color: var(--background);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: linear-gradient(rgba(248, 249, 250, 0.9), rgba(248, 249, 250, 0.9)), 
+                              url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none" stroke="%234361ee" stroke-width="0.3" stroke-dasharray="4,4"/></svg>');
+        }
+        
+        /* Custom Navbar */
+        .custom-navbar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 0.75rem 1.5rem;
+        }
+        
+        .custom-navbar .navbar-brand .title {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .custom-navbar .navbar-brand i {
+            margin-right: 10px;
+            color: var(--accent);
+            font-size: 1.8rem;
+        }
+        
+        .custom-navbar .navbar-item {
+            color: white;
+            font-weight: 500;
+        }
+        
+        .custom-navbar .button {
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .custom-navbar .button.is-light {
+            background: white;
+            color: var(--primary);
+        }
+        
+        .custom-navbar .button.is-light:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+        
+        .custom-navbar .button.is-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+        }
+        
+        .custom-navbar .button.is-primary:hover {
+            background: #e1156f;
+            transform: translateY(-2px);
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(rgba(67, 97, 238, 0.9), rgba(58, 12, 163, 0.8)), 
+                         url('https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            margin-bottom: 2rem;
+            border-radius: 0 0 12px 12px;
+        }
+        
+        .hero-section .title {
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            margin-bottom: 1.5rem;
+        }
+        
+        .hero-section .subtitle {
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            opacity: 0.9;
+        }
+        
+        /* Meme Cards */
+        .meme-card {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            border: none;
+            background: white;
+        }
+        
+        .meme-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+        
+        .meme-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .meme-card:hover .meme-img {
+            transform: scale(1.03);
+        }
+        
+        .meme-content {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .meme-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--dark);
+            line-height: 1.4;
+        }
+        
+        .meme-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: auto;
+            flex-wrap: nowrap;
+            gap: 0.3rem;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 0.5rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #495057;
+            flex-shrink: 0;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .stat-item:hover {
+            background: #e9ecef;
+            transform: scale(1.05);
+        }
+        
+        .stat-item i {
+            margin-right: 0.4rem;
+            font-size: 1rem;
+        }
+        
+        .like-btn { color: #e63946; }
+        .upvote-btn { color: #f77f00; }
+        .share-btn { color: #3a86ff; }
+        .download-btn { color: #2a9d8f; }
+        
+        /* Section Title */
+        .section-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--dark);
+            position: relative;
+            padding-bottom: 1rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+        
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .modal.is-active {
+            display: flex;
+        }
+        
+        .modal-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+        }
+        
+        .modal-content {
+            position: relative;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            max-width: 800px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: modalIn 0.4s ease-out;
+        }
+        
+        @keyframes modalIn {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-card-body {
+            padding: 0;
+        }
+        
+        .modal-img {
+            width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            display: block;
+            padding: 1rem;
+            background: #f8f9fa;
+        }
+        
+        .modal-title {
+            color: var(--dark);
+            padding: 1.5rem;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: white;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-close:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: rotate(90deg);
+        }
+        
+        /* Auth Modal */
+        .auth-modal .modal-content {
+            max-width: 500px;
+        }
+        
+        .auth-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            color: #666;
+        }
+        
+        .auth-tab.active {
+            border-bottom: 3px solid var(--accent);
+            color: var(--primary);
+        }
+        
+        .auth-tab:hover {
+            background: #f8f9fa;
+            color: var(--primary);
+        }
+        
+        .auth-body {
+            padding: 2rem;
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        .field {
+            margin-bottom: 1.5rem;
+        }
+        
+        .label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+            outline: none;
+        }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .auth-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        /* Upload Modal */
+        .upload-modal .modal-content {
+            max-width: 600px;
+        }
+        
+        .file-cta {
+            background: #f0f5ff;
+            border-color: #ddd;
+        }
+        
+        .file-label:hover .file-cta {
+            background: #e6eeff;
+        }
+        
+        .image-preview {
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            display: none;
+            margin-top: 1rem;
+            border-radius: 8px;
+            border: 1px dashed #ddd;
+            padding: 0.5rem;
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            transform: translateX(200%);
+            transition: transform 0.3s ease;
+            color: white;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success { background: var(--success); }
+        .notification.warning { background: var(--warning); }
+        .notification.info { background: var(--info); }
+        
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            margin-top: auto;
+            padding: 2rem 1.5rem;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .social-links a {
+            color: white;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .social-links a:hover {
+            color: var(--accent);
+            transform: translateY(-3px);
+        }
+        
+        /* Upload Notice */
+        .upload-notice {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            border-radius: 5px;
+            margin: 20px auto;
+            max-width: 600px;
+            display: none;
+        }
+        
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: absolute;
+            right: 0;
+            top: 120%;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            width: 220px;
+            overflow: hidden;
+            z-index: 10;
+            display: none;
+        }
+        
+        .profile-dropdown.active {
+            display: block;
+        }
+        
+        .profile-dropdown a {
+            display: flex;
+            align-items: center;
+            padding: 0.9rem 1.5rem;
+            text-decoration: none;
+            color: var(--dark);
+            transition: all 0.2s ease;
+            gap: 12px;
+        }
+        
+        .profile-dropdown a i {
+            width: 20px;
+            text-align: center;
+            color: var(--primary);
+        }
+        
+        .profile-dropdown a:hover {
+            background: #f0f5ff;
+            color: var(--primary);
+        }
+        
+        .divider {
+            height: 1px;
+            background: #eee;
+            margin: 0.3rem 0;
+        }
+        
+        /* Profile Avatar Styles */
+        .profile-btn {
+            padding: 0;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .profile-btn:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .profile-btn .image {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+        }
+        
+        .profile-btn .image i {
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        /* Load More Button */
+        .load-more-container {
+            text-align: center;
+            margin: 3rem 0;
+        }
+        
+        .load-more-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .load-more-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+        
+        .load-more-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .navbar-menu {
+                justify-content: center;
+                background: linear-gradient(135deg, var(--primary), var(--secondary));
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            }
+            
+            .navbar-end {
+                justify-content: center !important;
+            }
+            
+            .navbar-item .buttons {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.8rem;
+                width: 100%;
+            }
+            
+            .navbar-item .button {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .profile-container {
+                width: 100%;
+                display: flex;
+                justify-content: center;
+            }
+            
+            .profile-btn {
+                margin-top: 1rem;
+            }
+            
+            /* White burger menu */
+            .navbar-burger span {
+                background-color: white;
+                height: 2px;
+            }
+            
+            .meme-card {
+                margin-bottom: 1.5rem;
+            }
+            
+            .modal-content {
+                width: 95%;
+            }
+            
+            .modal-title {
+                font-size: 1.2rem;
+                padding: 1rem;
+            }
+            
+            .modal-img {
+                padding: 0.5rem;
+            }
+        }
+        
+        /* Animation for loading memes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .meme-column {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar custom-navbar" role="navigation" aria-label="main navigation">
+        <div class="navbar-brand">
+            <a class="navbar-item" href="#">
+                <i class="fas fa-laugh-squint"></i>
+                <h1 class="title is-4">ZedMemes</h1>
+            </a>
+            
+            <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarBasicExample">
+                <span aria-hidden="true"></span>
+                <span aria-hidden="true"></span>
+                <span aria-hidden="true"></span>
+            </a>
+        </div>
+
+        <div id="navbarBasicExample" class="navbar-menu">
+            <div class="navbar-end">
+                <div class="navbar-item">
+                    <div class="buttons">
+                        <button class="button is-light uploadBtn">
+                            <i class="fas fa-upload mr-2"></i> Upload
+                        </button>
+                        
+                        <button class="button is-light loginBtn">
+                            <i class="fas fa-sign-in-alt mr-2"></i> Login
+                        </button>
+                        
+                        <div class="profile-container" style="position: relative;">
+                            <button class="profile-btn" style="display: none;">
+                                <div class="image">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            </button>
+                            <div class="profile-dropdown">
+                                <a href="#" class="myPostsBtn">
+                                    <i class="fas fa-images"></i> My Posts
+                                </a>
+                                <a href="#">
+                                    <i class="fas fa-chart-line"></i> Statistics
+                                </a>
+                                <div class="divider"></div>
+                                <a href="#" class="logoutBtn">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero hero-section is-medium">
+        <div class="hero-body">
+            <div class="container has-text-centered">
+                <h1 class="title is-1 has-text-white">
+                    Share the Funniest Memes
+                </h1>
+                <p class="subtitle is-4 has-text-light">
+                    Discover, create, and share the best memes with the ZedMemes community. Join thousands of meme enthusiasts today!
+                </p>
+                <button class="button is-primary is-medium uploadBtn">
+                    <i class="fas fa-upload mr-2"></i> Upload Your Meme
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div id="uploadNotice" class="upload-notice">
+                <i class="fas fa-info-circle mr-2"></i> Please login to upload memes
+            </div>
+            
+            <!-- Meme Grid -->
+            <h2 class="section-title">Trending Memes</h2>
+            <div class="columns is-multiline" id="memeContainer">
+                <!-- Memes will be populated by JavaScript -->
+            </div>
+            
+            <!-- Load More Button -->
+            <div class="load-more-container">
+                <button id="loadMoreBtn" class="load-more-btn">
+                    <i class="fas fa-plus-circle"></i> Load More Memes
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Meme View Modal -->
+    <div class="modal" id="memeModal">
+        <div class="modal-background"></div>
+        <div class="modal-content">
+            <button class="modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-card-body">
+                <div class="modal-title" id="modalTitle"></div>
+                <img src="" alt="Meme" class="modal-img" id="modalImage">
+                <div class="content p-4">
+                    <div class="meme-stats is-justify-content-center">
+                        <div class="stat-item like-btn">
+                            <i class="fas fa-heart"></i>
+                            <span id="modalLikes">0</span>
+                        </div>
+                        <div class="stat-item upvote-btn">
+                            <i class="fas fa-arrow-up"></i>
+                            <span id="modalUpvotes">0</span>
+                        </div>
+                        <div class="stat-item share-btn">
+                            <i class="fas fa-retweet"></i>
+                            <span id="modalShares">0</span>
+                        </div>
+                        <div class="stat-item download-btn">
+                            <i class="fas fa-download"></i>
+                            <span id="modalDownloads">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Login/Signup Modal -->
+    <div class="modal auth-modal" id="authModal">
+        <div class="modal-background"></div>
+        <div class="modal-content">
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-tab="login">Login</div>
+                <div class="auth-tab" data-tab="signup">Sign Up</div>
+            </div>
+            <div class="auth-body">
+                <!-- Login Form -->
+                <div class="auth-form active" id="loginForm">
+                    <div class="field">
+                        <label class="label">Email</label>
+                        <div class="control">
+                            <input class="input" type="email" id="loginEmail" placeholder="Enter your email">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label">Password</label>
+                        <div class="control">
+                            <input class="input" type="password" id="loginPassword" placeholder="Enter your password">
+                        </div>
+                    </div>
+                    <button class="auth-btn" id="loginBtn">Login</button>
+                </div>
+                
+                <!-- Signup Form -->
+                <div class="auth-form" id="signupForm">
+                    <div class="field">
+                        <label class="label">Full Name</label>
+                        <div class="control">
+                            <input class="input" type="text" id="signupName" placeholder="Enter your full name">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label">Email</label>
+                        <div class="control">
+                            <input class="input" type="email" id="signupEmail" placeholder="Enter your email">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label">Password</label>
+                        <div class="control">
+                            <input class="input" type="password" id="signupPassword" placeholder="Create a password">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label">Confirm Password</label>
+                        <div class="control">
+                            <input class="input" type="password" id="signupConfirm" placeholder="Confirm your password">
+                        </div>
+                    </div>
+                    <button class="auth-btn" id="signupBtn">Create Account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upload Modal -->
+    <div class="modal upload-modal" id="uploadModal">
+        <div class="modal-background"></div>
+        <div class="modal-content">
+            <button class="modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="auth-header">
+                <h2 class="title is-2 has-text-white">Upload Your Meme</h2>
+                <p class="subtitle is-5 has-text-light">Share your creativity with the community</p>
+            </div>
+            <div class="auth-body">
+                <div class="field">
+                    <label class="label">Meme Title</label>
+                    <div class="control">
+                        <input class="input" type="text" id="memeTitle" placeholder="Enter a catchy title">
+                    </div>
+                </div>
+                
+                <div class="field">
+                    <label class="label">Upload Image</label>
+                    <div class="file has-name is-fullwidth">
+                        <label class="file-label">
+                            <input class="file-input" type="file" id="memeFile" accept="image/*">
+                            <span class="file-cta">
+                                <span class="file-icon">
+                                    <i class="fas fa-upload"></i>
+                                </span>
+                                <span class="file-label">
+                                    Choose a file…
+                                </span>
+                            </span>
+                            <span class="file-name" id="fileName">
+                                No file selected
+                            </span>
+                        </label>
+                    </div>
+                    <img id="imagePreview" class="image-preview" alt="Image preview">
+                </div>
+                
+                <div class="field">
+                    <label class="label">Category</label>
+                    <div class="control">
+                        <div class="select is-fullwidth">
+                            <select id="memeCategory">
+                                <option>Funny</option>
+                                <option>Tech</option>
+                                <option>Animals</option>
+                                <option>Gaming</option>
+                                <option>Movies</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="auth-btn" id="submitMemeBtn">
+                    <i class="fas fa-upload mr-2"></i> Upload Meme
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="content has-text-centered">
+            <p>MADE BY FWEBENE</p>
+            <p>&copy; 2025 ZedMemes. All rights reserved.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-tiktok"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Meme data
+            const memes = [
+                {
+                    title: "LIVINGSTONE THIS IS A PLACE I CALL HOME",
+                    image: "https://images.unsplash.com/photo-1593085512500-5d55148d6f0d?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=600&w=800",
+                    likes: 1234,
+                    upvotes: 567,
+                    shares: 89,
+                    downloads: 234,
+                    postedBy: "userA",
+                },
+                {
+                    title: "IMWE GUYS DO YOU KNOW THAT I AM A CYBERSECURITY EXPERT",
+                    image: "https://images.unsplash.com/photo-1519337265831-281ec6cc8514?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=600&w=800",
+                    likes: 2342,
+                    upvotes: 891,
+                    shares: 156,
+                    downloads: 445,
+                    postedBy: "userB",
+                },
+                {
+                    title: "NANETU WHY DID YOU GIVE ME FRONTEND/ I AM A BACKEND EXPERT",
+                    image: "https://images.unsplash.com/photo-1508921340878-ba53e1f016ec?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=600&w=800",
+                    likes: 876,
+                    upvotes: 234,
+                    shares: 67,
+                    downloads: 123,
+                    postedBy: "userA",
+                },
+                {
+                    title: "BUT ANYWAY ITS FINE I ALWAYS COOK",
+                    image: "https://images.unsplash.com/photo-1567306295427-94503f830d78?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=600&w=800",
+                    likes: 3456,
+                    upvotes: 1234,
+                    shares: 289,
+                    downloads: 567,
+                    postedBy: "userC",
+                },
+                {
+                    title: "WHEN THE BOSS SAYS WE NEED TO SHIP TONIGHT",
+                    image: "https://images.unsplash.com/photo-1549399542-7e2f8b0d1e84?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=600&w=800",
+                    likes: 4211,
+                    upvotes: 1987,
+                    shares: 421,
+                    downloads: 876,
+                    postedBy: "userD",
+                },
+                {
+                    title: "ME TRYING TO UNDERSTAND THE NEW FRAMEWORK",
+                    image: "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=600&w=800",
+                    likes: 2987,
+                    upvotes: 1245,
+                    shares: 321,
+                    downloads: 654,
+                    postedBy: "userA",
+                },
+                {
+                    title: "PROGRAMMER LIFE IN A NUTSHELL",
+                    image: "https://images.unsplash.com/photo-1550439062-609e1531270e?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=600&w=800",
+                    likes: 3789,
+                    upvotes: 2103,
+                    shares: 432,
+                    downloads: 789,
+                    postedBy: "userE",
+                },
+                {
+                    title: "WHEN YOU FINALLY FIX THAT BUG",
+                    image: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=600&w=800",
+                    likes: 4123,
+                    upvotes: 1876,
+                    shares: 398,
+                    downloads: 712,
+                    postedBy: "userF",
+                },
+                {
+                    title: "HOW I FEEL ABOUT MONDAYS",
+                    image: "https://images.unsplash.com/photo-1507146426996-ef05306b995a?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=600&w=800",
+                    likes: 3456,
+                    upvotes: 1567,
+                    shares: 321,
+                    downloads: 654,
+                    postedBy: "userG",
+                },
+                {
+                    title: "MY REACTION TO COMPLEX CODE",
+                    image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=600&w=800",
+                    likes: 2987,
+                    upvotes: 1345,
+                    shares: 287,
+                    downloads: 498,
+                    postedBy: "userH",
+                },
+                {
+                    title: "WHEN THE COFFEE KICKS IN",
+                    image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=600&w=800",
+                    likes: 3789,
+                    upvotes: 1765,
+                    shares: 398,
+                    downloads: 712,
+                    postedBy: "userI",
+                },
+                {
+                    title: "DEVELOPER VS DEBUGGER",
+                    image: "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=600&w=800",
+                    likes: 4123,
+                    upvotes: 1987,
+                    shares: 421,
+                    downloads: 876,
+                    postedBy: "userJ",
+                }
+            ];
+
+            // DOM elements
+            const container = document.getElementById("memeContainer");
+            const memeModal = document.getElementById("memeModal");
+            const modalImage = document.getElementById("modalImage");
+            const modalTitle = document.getElementById("modalTitle");
+            const modalLikes = document.getElementById("modalLikes");
+            const modalUpvotes = document.getElementById("modalUpvotes");
+            const modalShares = document.getElementById("modalShares");
+            const modalDownloads = document.getElementById("modalDownloads");
+            const authModal = document.getElementById("authModal");
+            const uploadModal = document.getElementById("uploadModal");
+            const loginBtn = document.querySelector(".loginBtn");
+            const logoutBtn = document.querySelector(".logoutBtn");
+            const uploadBtn = document.querySelectorAll(".uploadBtn");
+            const myPostsBtn = document.querySelector(".myPostsBtn");
+            const profileBtn = document.querySelector(".profile-btn");
+            const dropdown = document.querySelector(".profile-dropdown");
+            const loginForm = document.getElementById("loginForm");
+            const signupForm = document.getElementById("signupForm");
+            const authTabs = document.querySelectorAll(".auth-tab");
+            const loginBtnForm = document.getElementById("loginBtn");
+            const signupBtnForm = document.getElementById("signupBtn");
+            const uploadNotice = document.getElementById("uploadNotice");
+            const memeFileInput = document.getElementById("memeFile");
+            const fileNameSpan = document.getElementById("fileName");
+            const imagePreview = document.getElementById("imagePreview");
+            const submitMemeBtn = document.getElementById("submitMemeBtn");
+            const navbarBurger = document.querySelector('.navbar-burger');
+            const navbarMenu = document.querySelector('.navbar-menu');
+            const loadMoreBtn = document.getElementById("loadMoreBtn");
+            let loggedInUser = null;
+            let showingMyPosts = false;
+            let visibleMemes = 6; // Initial number of memes to show
+            const memesPerLoad = 6; // Number of memes to load each time
+
+            // Mobile navbar toggle
+            if (navbarBurger) {
+                navbarBurger.addEventListener('click', () => {
+                    navbarBurger.classList.toggle('is-active');
+                    navbarMenu.classList.toggle('is-active');
+                });
+            }
+
+            // Render memes function
+            function renderMemes(filterByUser = false) {
+                container.innerHTML = "";
+                showingMyPosts = filterByUser;
+
+                const filtered = filterByUser && loggedInUser
+                    ? memes.filter((m) => m.postedBy === loggedInUser)
+                    : memes;
+
+                document.querySelector(".section-title").textContent = 
+                    filterByUser ? "My Posts" : "Trending Memes";
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `
+                        <div class="column is-12 has-text-centered" style="padding: 3rem;">
+                            <i class="fas fa-images" style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;"></i>
+                            <h3 class="title is-3" style="margin-bottom: 1rem;">No memes found</h3>
+                            <p>${filterByUser ? "You haven't posted any memes yet" : "No memes available at the moment"}</p>
+                        </div>
+                    `;
+                    loadMoreBtn.style.display = "none";
+                    return;
+                }
+
+                // Only show the first 'visibleMemes' memes
+                const memesToShow = filtered.slice(0, visibleMemes);
+                
+                memesToShow.forEach((meme) => {
+                    const card = document.createElement("div");
+                    card.className = "column is-4-desktop is-6-tablet is-12-mobile meme-column";
+                    card.innerHTML = `
+                        <div class="meme-card">
+                            <div class="card-image">
+                                <figure class="image">
+                                    <img src="${meme.image}" alt="${meme.title}" class="meme-img">
+                                </figure>
+                            </div>
+                            <div class="meme-content">
+                                <p class="meme-title">${meme.title}</p>
+                                <div class="meme-stats">
+                                    <div class="stat-item like-btn">
+                                        <i class="fas fa-heart"></i>
+                                        <span>${meme.likes}</span>
+                                    </div>
+                                    <div class="stat-item upvote-btn">
+                                        <i class="fas fa-arrow-up"></i>
+                                        <span>${meme.upvotes}</span>
+                                    </div>
+                                    <div class="stat-item share-btn">
+                                        <i class="fas fa-retweet"></i>
+                                        <span>${meme.shares}</span>
+                                    </div>
+                                    <div class="stat-item download-btn">
+                                        <i class="fas fa-download"></i>
+                                        <span>${meme.downloads}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    // Add event listeners
+                    card.addEventListener("click", () => {
+                        modalImage.src = meme.image;
+                        modalTitle.textContent = meme.title;
+                        modalLikes.textContent = meme.likes;
+                        modalUpvotes.textContent = meme.upvotes;
+                        modalShares.textContent = meme.shares;
+                        modalDownloads.textContent = meme.downloads;
+                        memeModal.classList.add("is-active");
+                    });
+
+                    const likeBtn = card.querySelector(".like-btn");
+                    likeBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        meme.likes++;
+                        likeBtn.querySelector("span").textContent = meme.likes;
+
+                        // Create reaction animation
+                        const heart = document.createElement("i");
+                        heart.className = "fas fa-heart reaction";
+                        heart.style.position = "absolute";
+                        heart.style.color = "#e63946";
+                        heart.style.fontSize = "2rem";
+                        heart.style.pointerEvents = "none";
+                        heart.style.left = `${e.clientX}px`;
+                        heart.style.top = `${e.clientY}px`;
+                        document.body.appendChild(heart);
+
+                        // Animate
+                        const animation = heart.animate([
+                            { transform: 'translateY(0)', opacity: 1 },
+                            { transform: 'translateY(-100px)', opacity: 0 }
+                        ], {
+                            duration: 1000,
+                            easing: 'ease-out'
+                        });
+
+                        animation.onfinish = () => heart.remove();
+                    });
+
+                    container.appendChild(card);
+                });
+                
+                // Show/hide load more button
+                if (filtered.length > visibleMemes) {
+                    loadMoreBtn.style.display = "block";
+                } else {
+                    loadMoreBtn.style.display = "none";
+                }
+            }
+
+            // Initial render
+            renderMemes();
+
+            // Load more memes
+            loadMoreBtn.addEventListener("click", () => {
+                visibleMemes += memesPerLoad;
+                renderMemes(showingMyPosts);
+                // Scroll to show new memes
+                setTimeout(() => {
+                    loadMoreBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 300);
+            });
+
+            // Modal close functionality
+            document.querySelectorAll(".modal-close, .modal-background").forEach(el => {
+                el.addEventListener("click", () => {
+                    document.querySelectorAll(".modal").forEach(modal => {
+                        modal.classList.remove("is-active");
+                    });
+                });
+            });
+
+            // Auth modal tabs
+            authTabs.forEach(tab => {
+                tab.addEventListener("click", () => {
+                    // Remove active class from all tabs
+                    authTabs.forEach(t => t.classList.remove("active"));
+                    
+                    // Add active class to clicked tab
+                    tab.classList.add("active");
+                    
+                    // Show the corresponding form
+                    const tabId = tab.getAttribute("data-tab");
+                    loginForm.classList.toggle("active", tabId === "login");
+                    signupForm.classList.toggle("active", tabId === "signup");
+                });
+            });
+
+            // Login button functionality
+            loginBtn.addEventListener("click", () => {
+                authModal.classList.add("is-active");
+            });
+
+            // Login functionality
+            loginBtnForm.addEventListener("click", () => {
+                const email = document.getElementById("loginEmail").value;
+                const password = document.getElementById("loginPassword").value;
+                
+                if (!email || !password) {
+                    showNotification("Please fill in all fields", "warning");
+                    return;
+                }
+                
+                loggedInUser = "userA";
+                authModal.classList.remove("is-active");
+                uploadNotice.style.display = "none";
+                
+                // Update UI
+                loginBtn.style.display = "none";
+                profileBtn.style.display = "flex";
+                
+                showNotification("Successfully logged in", "success");
+            });
+
+            // Signup functionality
+            signupBtnForm.addEventListener("click", () => {
+                const name = document.getElementById("signupName").value;
+                const email = document.getElementById("signupEmail").value;
+                const password = document.getElementById("signupPassword").value;
+                const confirm = document.getElementById("signupConfirm").value;
+                
+                if (!name || !email || !password || !confirm) {
+                    showNotification("Please fill in all fields", "warning");
+                    return;
+                }
+                
+                if (password !== confirm) {
+                    showNotification("Passwords do not match", "warning");
+                    return;
+                }
+                
+                loggedInUser = "newUser";
+                authModal.classList.remove("is-active");
+                uploadNotice.style.display = "none";
+                
+                // Update UI
+                loginBtn.style.display = "none";
+                profileBtn.style.display = "flex";
+                
+                showNotification("Account created successfully! Welcome to ZedMemes", "success");
+            });
+
+            // Logout functionality
+            logoutBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                loggedInUser = null;
+                
+                // Update UI
+                loginBtn.style.display = "flex";
+                profileBtn.style.display = "none";
+                dropdown.classList.remove("active");
+                
+                // If showing My Posts, switch back to all memes
+                if(showingMyPosts) {
+                    renderMemes(false);
+                }
+                
+                showNotification("Successfully logged out", "info");
+            });
+
+            // My Posts functionality
+            myPostsBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                if (!loggedInUser) {
+                    showNotification("Please login to view your posts", "warning");
+                    return;
+                }
+                renderMemes(true);
+                dropdown.classList.remove("active");
+            });
+
+            // Profile dropdown toggle
+            profileBtn.addEventListener("click", () => {
+                dropdown.classList.toggle("active");
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener("click", (e) => {
+                if (!profileBtn.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.classList.remove("active");
+                }
+            });
+
+            // Upload button functionality
+            uploadBtn.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    if (!loggedInUser) {
+                        uploadNotice.style.display = "block";
+                        showNotification("Please login to upload memes", "warning");
+                        return;
+                    }
+                    uploadModal.classList.add("is-active");
+                });
+            });
+
+            // File input change handler
+            memeFileInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    fileNameSpan.textContent = file.name;
+                    
+                    // Show preview
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        imagePreview.src = e.target.result;
+                        imagePreview.style.display = 'block';
+                    }
+                    reader.readAsDataURL(file);
+                } else {
+                    fileNameSpan.textContent = 'No file selected';
+                    imagePreview.style.display = 'none';
+                }
+            });
+
+            // Submit meme functionality
+            submitMemeBtn.addEventListener('click', function() {
+                const title = document.getElementById('memeTitle').value;
+                const category = document.getElementById('memeCategory').value;
+                const file = memeFileInput.files[0];
+                
+                if (!title) {
+                    showNotification("Please enter a title for your meme", "warning");
+                    return;
+                }
+                
+                if (!file) {
+                    showNotification("Please select an image file", "warning");
+                    return;
+                }
+                
+                // Simulate upload process
+                showNotification("Meme uploaded successfully!", "success");
+                
+                // Close modal after delay
+                setTimeout(() => {
+                    uploadModal.classList.remove("is-active");
+                    
+                    // Reset form
+                    document.getElementById('memeTitle').value = '';
+                    document.getElementById('memeCategory').value = 'Funny';
+                    memeFileInput.value = '';
+                    fileNameSpan.textContent = 'No file selected';
+                    imagePreview.style.display = 'none';
+                }, 1500);
+            });
+
+            // Notification function
+            function showNotification(message, type) {
+                const notification = document.createElement("div");
+                notification.className = `notification ${type}`;
+                notification.innerHTML = message;
+                document.body.appendChild(notification);
+                
+                // Position notification
+                notification.style.position = "fixed";
+                notification.style.top = "80px";
+                notification.style.right = "20px";
+                notification.style.padding = "1rem 1.5rem";
+                notification.style.zIndex = "1000";
+                
+                // Add show class to trigger animation
+                setTimeout(() => {
+                    notification.classList.add("show");
+                }, 10);
+                
+                // Auto remove after 3 seconds
+                setTimeout(() => {
+                    notification.classList.remove("show");
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 300);
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
